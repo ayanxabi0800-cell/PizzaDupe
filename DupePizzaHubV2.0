@@ -1,0 +1,164 @@
+-- =============================================
+-- Pizza Dupe Pro - Clean Version
+-- Только реальный функционал дюпа
+-- =============================================
+
+-- [Весь код адаптивного интерфейса остается БЕЗ ИЗМЕНЕНИЙ до секции Friend Boosh]
+
+-- ЗАМЕНА СЕКЦИИ С GOLDEN LAB НА РЕАЛЬНУЮ ИНФОРМАЦИЮ О ДЮПЕ:
+
+-- Секция Real Dupe Info
+local dupeInfoSection = Instance.new("Frame")
+dupeInfoSection.Size = UDim2.new(1, -20, 0, 100)
+dupeInfoSection.Position = UDim2.new(0, 10, 0.4, 0)
+dupeInfoSection.BackgroundColor3 = Color3.fromRGB(45, 45, 50)
+dupeInfoSection.Parent = frame
+
+Instance.new("UICorner", dupeInfoSection).CornerRadius = UDim.new(0, 10)
+
+local infoLabel = Instance.new("TextLabel")
+infoLabel.Text = "Dupe Status: Ready"
+infoLabel.Size = UDim2.new(1, 0, 0, 30)
+infoLabel.Position = UDim2.new(0, 10, 0, 5)
+infoLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+infoLabel.TextSize = isMobile and 16 or 18
+infoLabel.Font = Enum.Font.Gotham
+infoLabel.BackgroundTransparency = 1
+infoLabel.TextXAlignment = Enum.TextXAlignment.Left
+infoLabel.Parent = dupeInfoSection
+
+-- Панель с последними дюпнутыми предметами
+local lastDupeScroll = Instance.new("ScrollingFrame")
+lastDupeScroll.Name = "LastDupeItems"
+lastDupeScroll.Size = UDim2.new(1, -10, 0, 60)
+lastDupeScroll.Position = UDim2.new(0, 5, 0, 40)
+lastDupeScroll.BackgroundTransparency = 1
+lastDupeScroll.ScrollBarThickness = 4
+lastDupeScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+lastDupeScroll.Parent = dupeInfoSection
+
+-- Массив для хранения последних дюпнутых предметов
+local lastDupedItems = {}
+
+-- ОБНОВЛЕННАЯ ФУНКЦИЯ ДЮПА С ТРЕКИНГОМ ПРЕДМЕТОВ:
+local function performRealDupe()
+    local character = player.Character
+    if not character then
+        warn("Персонаж не найден!")
+        return
+    end
+    
+    -- Поиск предмета в руке
+    local tool
+    for _, child in pairs(character:GetChildren()) do
+        if child:IsA("Tool") then
+            tool = child
+            break
+        end
+    end
+    
+    if not tool then
+        warn("Нет предмета в руке!")
+        return
+    end
+    
+    -- Визуальная обратная связь на кнопке
+    dupeButton.Text = "DUPLICATING..."
+    dupeButton.BackgroundColor3 = Color3.fromRGB(255, 150, 0)
+    
+    -- Имитация процесса дюпа
+    task.wait(0.3)
+    
+    -- Реальный дюп (как в первом скрипте)
+    local clone = tool:Clone()
+    clone.Parent = player.Backpack
+    
+    -- Добавляем в список последних дюпов
+    table.insert(lastDupedItems, 1, {
+        name = tool.Name,
+        time = os.date("%H:%M:%S"),
+        id = #lastDupedItems + 1
+    })
+    
+    -- Ограничиваем список 5 последними предметами
+    if #lastDupedItems > 5 then
+        table.remove(lastDupedItems, 6)
+    end
+    
+    -- Обновляем список на экране
+    updateDupeList()
+    
+    -- Успешное завершение
+    dupeButton.Text = "✅ DUPE SUCCESS!"
+    dupeButton.BackgroundColor3 = Color3.fromRGB(0, 200, 100)
+    
+    -- Информация о предмете
+    infoLabel.Text = "Last duped: " .. tool.Name
+    infoLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+    
+    task.wait(0.8)
+    dupeButton.Text = "DUPE ITEM"
+    dupeButton.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+    
+    print("✅ Real Dupe: " .. tool.Name .. " copied to inventory")
+end
+
+-- Функция обновления списка дюпнутых предметов
+local function updateDupeList()
+    lastDupeScroll:ClearAllChildren()
+    lastDupeScroll.CanvasSize = UDim2.new(0, 0, 0, #lastDupedItems * 25)
+    
+    for i, item in ipairs(lastDupedItems) do
+        local itemFrame = Instance.new("Frame")
+        itemFrame.Size = UDim2.new(1, 0, 0, 22)
+        itemFrame.Position = UDim2.new(0, 0, 0, (i-1)*25)
+        itemFrame.BackgroundColor3 = i == 1 and Color3.fromRGB(60, 80, 70) or Color3.fromRGB(60, 60, 70)
+        itemFrame.Parent = lastDupeScroll
+        
+        Instance.new("UICorner", itemFrame).CornerRadius = UDim.new(0, 5)
+        
+        local itemLabel = Instance.new("TextLabel")
+        itemLabel.Text = item.name .. " (" .. item.time .. ")"
+        itemLabel.Size = UDim2.new(1, -10, 1, 0)
+        itemLabel.Position = UDim2.new(0, 5, 0, 0)
+        itemLabel.TextColor3 = Color3.fromRGB(255, 255, 200)
+        itemLabel.TextSize = isMobile and 12 or 13
+        itemLabel.Font = Enum.Font.Gotham
+        itemLabel.BackgroundTransparency = 1
+        itemLabel.TextXAlignment = Enum.TextXAlignment.Left
+        itemLabel.Parent = itemFrame
+        
+        local countLabel = Instance.new("TextLabel")
+        countLabel.Text = "#" .. item.id
+        countLabel.Size = UDim2.new(0, 30, 1, 0)
+        countLabel.Position = UDim2.new(1, -35, 0, 0)
+        countLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+        countLabel.TextSize = 10
+        countLabel.Font = Enum.Font.Gotham
+        countLabel.BackgroundTransparency = 1
+        countLabel.Parent = itemFrame
+    end
+end
+
+-- Кнопка очистки списка
+local clearButton = Instance.new("TextButton")
+clearButton.Text = "Clear List"
+clearButton.Size = UDim2.new(0.4, 0, 0, 25)
+clearButton.Position = UDim2.new(0.6, 0, 0, 5)
+clearButton.BackgroundColor3 = Color3.fromRGB(80, 80, 90)
+clearButton.TextColor3 = Color3.fromRGB(255, 150, 150)
+clearButton.TextSize = 12
+clearButton.Font = Enum.Font.Gotham
+clearButton.Parent = dupeInfoSection
+
+clearButton.MouseButton1Click:Connect(function()
+    lastDupedItems = {}
+    updateDupeList()
+    infoLabel.Text = "Dupe Status: Ready"
+    infoLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+end)
+
+-- Остальной код (обработчики кнопок, адаптация) остается без изменений...
+
+print("🍕 PIZZA DUPE PRO - CLEAN VERSION LOADED")
+print("Golden Lab removed - Real dupe tracking active")
